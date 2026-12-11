@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0B192C" />
+  <title>VANIVIKAS ACADEMY — Student & Tuition Fee Management System</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-crest">VA</div>
+        <h1>VANIVIKAS ACADEMY</h1>
+        <div class="subtitle">Student & Tuition Fee Management System</div>
+        <div class="tagline">LEARN NOT JUST FOR MARKS BUT FOR LIFE.</div>
+      </div>
+      <div class="auth-body">
+        <div id="authSetupBox" style="display:none;">
+          <h2>Set Administrator Password</h2>
+          <p class="hint">Create a secure local password to protect student records and fee registers on this device.</p>
+          <form id="setupPasswordForm">
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>New Password (min 4 characters)</label>
+              <input type="password" id="newAdminPass" required placeholder="Enter new password" />
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label>Confirm Password</label>
+              <input type="password" id="confirmAdminPass" required placeholder="Re-enter password" />
+            </div>
+            <button type="submit" class="btn btn-gold" style="width:100%;">Create Password & Enter Academy</button>
+          </form>
+        </div>
+
+        <div id="authLoginBox">
+          <h2>Administrator Login</h2>
+          <p class="hint">Enter your password to unlock VANIVIKAS ACADEMY records.</p>
+          <form id="loginPasswordForm">
+            <div class="form-group" style="margin-bottom:16px;">
+              <label>Administrator Password</label>
+              <input type="password" id="loginAdminPass" required placeholder="Enter password" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Unlock System</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-monogram">VA</div>
+        <div class="brand-text">
+          <h2>VANIVIKAS ACADEMY</h2>
+          <span>Tuition Management System</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">1. Dashboard</button>
+        <button class="nav-item" data-view="add-student">2. Add New Student</button>
+        <button class="nav-item" data-view="students">3. All Students</button>
+        <button class="nav-item" data-view="monthly-fees">4. Monthly Fees</button>
+        <button class="nav-item" data-view="collect-fee">5. Payment Collection</button>
+        <button class="nav-item" data-view="receipts">6. Payment Receipts</button>
+        <button class="nav-item" data-view="attendance">7. Attendance</button>
+        <button class="nav-item" data-view="remarks">8. Academic Remarks</button>
+        <button class="nav-item" data-view="reports">9. Financial Reports</button>
+        <button class="nav-item" data-view="backup">10. Backup & Restore</button>
+        <button class="nav-item" data-view="settings">11. Settings</button>
+        <button class="nav-item" data-view="about">12. About VANIVIKAS ACADEMY</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong style="color:#D4AF37;">LEARN NOT JUST FOR MARKS BUT FOR LIFE.</strong><br />
+        <span>100% Local Offline Storage</span>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="menu-toggle" aria-label="Menu">☰</button>
+          <div class="page-title-group">
+            <h1 id="topbarTitle">Dashboard</h1>
+            <p id="topbarSubtitle">Academy Overview & Live Fee Analytics</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <select id="globalYearSelect" style="width:auto;padding:6px 10px;font-weight:700;"></select>
+          <span class="status-pill"><span id="netDot" class="status-dot"></span><span id="netLabel">Offline Ready</span></span>
+          <button id="lockAppBtn" class="btn btn-outline btn-sm">Lock</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div id="backupReminderBanner" class="backup-alert" style="display:none;">
+          <span id="backupReminderText"></span>
+          <button id="heroBackupBtn" class="btn btn-primary btn-sm">Download Backup Now</button>
+        </div>
+
+        <section id="view-dashboard" class="view-section active">
+          <div class="academy-hero">
+            <div class="hero-brand-info">
+              <h2>VANIVIKAS ACADEMY</h2>
+              <div class="hero-sub">Student & Tuition Fee Management System</div>
+              <div class="hero-tagline">LEARN NOT JUST FOR MARKS BUT FOR LIFE.</div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-gold" onclick="switchView('add-student')">+ Register Student</button>
+              <button class="btn btn-outline" onclick="switchView('collect-fee')">Collect Tuition Fee</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Students</div>
+              <div id="statTotalStudents" class="stat-value">0</div>
+              <div class="stat-sub">All registered learners</div>
+            </div>
+            <div class="stat-card success">
+              <div class="stat-label">Active Students</div>
+              <div id="statActiveStudents" class="stat-value" style="color:#166534;">0</div>
+              <div class="stat-sub">Currently enrolled</div>
+            </div>
+            <div class="stat-card danger">
+              <div class="stat-label">Inactive Students</div>
+              <div id="statInactiveStudents" class="stat-value" style="color:#991B1B;">0</div>
+              <div class="stat-sub">Paused / alumni</div>
+            </div>
+            <div class="stat-card gold">
+              <div class="stat-label">Expected Monthly Fee</div>
+              <div id="statExpectedMonthly" class="stat-value">₹0</div>
+              <div class="stat-sub">Active batch monthly target</div>
+            </div>
+            <div class="stat-card success">
+              <div class="stat-label">Total Fees Collected</div>
+              <div id="statCollectedTotal" class="stat-value" style="color:#166534;">₹0</div>
+              <div class="stat-sub">Selected academic year</div>
+            </div>
+            <div class="stat-card danger">
+              <div class="stat-label">Total Pending Fees</div>
+              <div id="statPendingTotal" class="stat-value" style="color:#991B1B;">₹0</div>
+              <div class="stat-sub">Selected academic year dues</div>
+            </div>
+            <div class="stat-card gold">
+              <div class="stat-label">Today's Collection</div>
+              <div id="statTodayCollection" class="stat-value">₹0</div>
+              <div class="stat-sub">Collected today</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Monthly Income vs Expected Collection</h3></div>
+              <div class="card-body"><div class="chart-container"><canvas id="monthlyIncomeChart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Current Month Fee Status Breakdown</h3></div>
+              <div class="card-body"><div class="chart-container"><canvas id="feeStatusDonutChart"></canvas></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Payment Activities</h3>
+              <button class="btn btn-outline btn-sm" onclick="switchView('receipts')">View All Receipts</button>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Receipt No</th><th>Student</th><th>Month</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+                <tbody id="recentPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-add-student" class="view-section">
+          <div class="card">
+            <div class="card-header"><h3 id="studentFormTitle">New Student Registration</h3></div>
+            <div class="card-body">
+              <form id="studentRegistrationForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>1. Student ID (Auto-Generated)</label>
+                    <input type="text" id="regStudentId" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>2. Student's Full Name <span class="req">*</span></label>
+                    <input type="text" id="regFullName" required placeholder="Enter full name" />
+                  </div>
+                  <div class="form-group">
+                    <label>3. Father's Name <span class="req">*</span></label>
+                    <input type="text" id="regFatherName" required placeholder="Enter father's name" />
+                  </div>
+                  <div class="form-group">
+                    <label>4. Mother's Name <span class="req">*</span></label>
+                    <input type="text" id="regMotherName" required placeholder="Enter mother's name" />
+                  </div>
+                  <div class="form-group">
+                    <label>5. Gender (Optional)</label>
+                    <select id="regGender">
+                      <option value="">Select Gender</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>6. Student / Parent Mobile Number <span class="req">*</span></label>
+                    <input type="tel" id="regMobile" required placeholder="e.g. 9876543210" />
+                  </div>
+                  <div class="form-group">
+                    <label>7. Class <span class="req">*</span></label>
+                    <select id="regClass" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label>8. Subjects Enrolled <span class="req">*</span></label>
+                    <input type="text" id="regSubjects" required placeholder="e.g. Mathematics, Science, English" />
+                  </div>
+                  <div class="form-group">
+                    <label>9. Admission Date <span class="req">*</span></label>
+                    <input type="date" id="regAdmissionDate" required />
+                  </div>
+                  <div class="form-group">
+                    <label>10. Monthly Tuition Fee <span class="req">*</span></label>
+                    <input type="number" id="regMonthlyFee" required min="0" step="1" placeholder="e.g. 1500" />
+                  </div>
+                  <div class="form-group">
+                    <label>Enrollment Status</label>
+                    <select id="regStatus">
+                      <option value="ACTIVE">ACTIVE</option>
+                      <option value="INACTIVE">INACTIVE</option>
+                    </select>
+                  </div>
+                  <div class="form-group full-width">
+                    <label>Personal Notes (Optional)</label>
+                    <textarea id="regNotes" placeholder="Initial academic background or notes..."></textarea>
+                  </div>
+                </div>
+                <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="submit" id="saveStudentBtn" class="btn btn-primary">Register Student</button>
+                  <button type="button" id="cancelStudentEditBtn" class="btn btn-outline">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-students" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Student Directory & Filters</h3>
+              <button class="btn btn-gold btn-sm" onclick="switchView('add-student')">+ Add New Student</button>
+            </div>
+            <div class="card-body">
+              <div class="filter-bar">
+                <input type="search" id="searchStudentInput" placeholder="Search by Name, Student ID, Mobile, or Class..." />
+                <select id="filterStudentClass"></select>
+                <select id="filterStudentStatus">
+                  <option value="">All Statuses</option>
+                  <option value="ACTIVE">Active Students</option>
+                  <option value="INACTIVE">Inactive Students</option>
+                </select>
+                <select id="filterStudentFeeStatus">
+                  <option value="">All Fee Statuses (This Month)</option>
+                  <option value="PAID">Paid Students</option>
+                  <option value="PARTIALLY PAID">Partially Paid Students</option>
+                  <option value="UNPAID">Unpaid Students</option>
+                </select>
+              </div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Student ID</th>
+                      <th>Student & Guardian</th>
+                      <th>Class</th>
+                      <th>Mobile</th>
+                      <th>Monthly Fee</th>
+                      <th>Year Pending</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-monthly-fees" class="view-section">
+          <div class="card">
+            <div class="card-header"><h3>Individual 12-Month Tuition Fee Register</h3></div>
+            <div class="card-body">
+              <div class="filter-bar">
+                <select id="feeLedgerStudentSelect" style="flex:1;min-width:240px;"></select>
+                <select id="ledgerYearSelect"></select>
+              </div>
+              <div class="grid-3" style="margin-bottom:18px;">
+                <div class="stat-card"><div class="stat-label">Annual Total Fee</div><div id="ledgerAnnualTotal" class="stat-value">₹0</div></div>
+                <div class="stat-card success"><div class="stat-label">Annual Fees Received</div><div id="ledgerAnnualPaid" class="stat-value" style="color:#166534;">₹0</div></div>
+                <div class="stat-card danger"><div class="stat-label">Annual Pending Dues</div><div id="ledgerAnnualBalance" class="stat-value" style="color:#991B1B;">₹0</div></div>
+              </div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>Monthly Fee</th>
+                      <th>Amount Paid</th>
+                      <th>Remaining Balance</th>
+                      <th>Status</th>
+                      <th>Last Payment Date</th>
+                      <th>Method</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="monthlyLedgerBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-collect-fee" class="view-section">
+          <div class="card">
+            <div class="card-header"><h3>Record Tuition Fee Payment</h3></div>
+            <div class="card-body">
+              <form id="collectPaymentForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Select Student <span class="req">*</span></label>
+                    <select id="payStudentSelect" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label>Academic Year <span class="req">*</span></label>
+                    <select id="payYear" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label>Fee Month <span class="req">*</span></label>
+                    <select id="payMonth" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label>Monthly Tuition Fee</label>
+                    <input type="number" id="payMonthlyFee" min="0" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Already Paid for This Month</label>
+                    <input type="number" id="payAlreadyPaid" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Current Remaining Due</label>
+                    <input type="number" id="payCurrentDue" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Amount Received Now <span class="req">*</span></label>
+                    <input type="number" id="payAmountReceived" required min="1" step="1" />
+                  </div>
+                  <div class="form-group">
+                    <label>Payment Date <span class="req">*</span></label>
+                    <input type="date" id="payDate" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Payment Method <span class="req">*</span></label>
+                    <select id="payMethod" required>
+                      <option value="Cash">Cash</option>
+                      <option value="UPI / QR">UPI / QR</option>
+                      <option value="Bank Transfer">Bank Transfer</option>
+                      <option value="Cheque">Cheque</option>
+                    </select>
+                  </div>
+                  <div class="form-group full-width">
+                    <label>Payment Remarks (Optional)</label>
+                    <input type="text" id="payRemarks" placeholder="e.g. Paid in full, Installment 1, etc." />
+                  </div>
+                </div>
+                <div style="margin-top:18px;">
+                  <button type="submit" class="btn btn-gold">Save Payment & Generate Official Receipt</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-receipts" class="view-section">
+          <div class="card">
+            <div class="card-header"><h3>Payment Receipt History</h3></div>
+            <div class="card-body">
+              <div class="filter-bar">
+                <input type="search" id="searchReceiptInput" placeholder="Search by Receipt No, Student Name, or Student ID..." />
+              </div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Receipt No</th>
+                      <th>Student</th>
+                      <th>Class</th>
+                      <th>Fee Month</th>
+                      <th>Received</th>
+                      <th>Balance</th>
+                      <th>Date & Mode</th>
+                      <th>Receipt Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="receiptsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-attendance" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Daily Student Attendance Register</h3>
+              <button id="saveAttendanceBtn" class="btn btn-primary btn-sm">Save Attendance</button>
+            </div>
+            <div class="card-body">
+              <div class="filter-bar">
+                <input type="date" id="attDate" style="max-width:190px;" />
+                <select id="attClassFilter"></select>
+              </div>
+              <div class="table-responsive">
+                <table>
+                  <thead><tr><th>Student ID</th><th>Student Name</th><th>Class</th><th>Mark Status</th><th>Saved Status</th></tr></thead>
+                  <tbody id="attendanceTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-remarks" class="view-section">
+          <div class="card">
+            <div class="card-header"><h3>Add Teacher's Academic Remark</h3></div>
+            <div class="card-body">
+              <form id="addRemarkForm" class="form-grid">
+                <div class="form-group">
+                  <label>Select Student</label>
+                  <select id="remarkStudentSelect" required></select>
+                </div>
+                <div class="form-group">
+                  <label>Date</label>
+                  <input type="date" id="remarkDate" required />
+                </div>
+                <div class="form-group">
+                  <label>Subject / Test Topic</label>
+                  <input type="text" id="remarkSubject" placeholder="e.g. Mathematics Unit Test" />
+                </div>
+                <div class="form-group full-width">
+                  <label>Remark / Observation</label>
+                  <textarea id="remarkNote" required placeholder="Write academic performance notes..."></textarea>
+                </div>
+                <div><button type="submit" class="btn btn-primary">Save Remark</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Academic Remarks Log</h3></div>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Date</th><th>Student</th><th>Subject</th><th>Remark</th><th>Action</th></tr></thead>
+                <tbody id="remarksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-reports" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3 id="reportActiveTitle">Financial Reports</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="exportReportCsvBtn" class="btn btn-outline btn-sm">Export CSV / Excel</button>
+                <button id="exportReportPdfBtn" class="btn btn-primary btn-sm">Export PDF</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="filter-bar">
+                <select id="reportTypeSelect" style="flex:1;min-width:240px;">
+                  <option value="daily">1. Daily Collection Report (Today)</option>
+                  <option value="monthly">2. Monthly Collection Report (Current Month)</option>
+                  <option value="annual">3. Annual Collection Report (12 Months)</option>
+                  <option value="student-wise">4. Student-wise Fee Report</option>
+                  <option value="outstanding">5. Outstanding Fee Report</option>
+                  <option value="history">6. Complete Payment History</option>
+                  <option value="class-wise">7. Class-wise Collection Report</option>
+                </select>
+                <select id="reportYearSelect"></select>
+              </div>
+              <div class="table-responsive">
+                <table>
+                  <thead id="reportTableHead"></thead>
+                  <tbody id="reportTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-backup" class="view-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Download Complete Database Backup</h3></div>
+              <div class="card-body">
+                <p style="margin-bottom:14px;color:#334155;">
+                  Export all student profiles, 12-month fee registers, payment receipts, attendance logs, and remarks into a portable JSON file for safe storage or device transfer.
+                </p>
+                <p style="margin-bottom:6px;"><strong>Registered Students:</strong> <span id="backupStatStudents">0</span></p>
+                <p style="margin-bottom:6px;"><strong>Saved Payment Receipts:</strong> <span id="backupStatPayments">0</span></p>
+                <p style="margin-bottom:16px;"><strong>Last Backup Downloaded:</strong> <span id="backupLastTimestamp">Never</span></p>
+                <button id="downloadBackupBtn" class="btn btn-gold">Download Complete Backup (.JSON)</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>Restore Database from Backup</h3></div>
+              <div class="card-body">
+                <p style="margin-bottom:14px;color:#334155;">
+                  Moving to a new Android phone, tablet, or computer? Select your previously saved <code>VANIVIKAS_ACADEMY_BACKUP_*.json</code> file to restore all records immediately.
+                </p>
+                <input type="file" id="restoreBackupInput" accept=".json,application/json" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-settings" class="view-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Academy & Receipt Preferences</h3></div>
+              <div class="card-body">
+                <form id="academySettingsForm">
+                  <div class="form-group" style="margin-bottom:12px;">
+                    <label>Currency Symbol</label>
+                    <input type="text" id="setCurrency" value="₹" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:12px;">
+                    <label>Administrator Name</label>
+                    <input type="text" id="setAdminName" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:12px;">
+                    <label>Academy Contact Number</label>
+                    <input type="tel" id="setAcademyPhone" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:16px;">
+                    <label>Academy Address</label>
+                    <input type="text" id="setAcademyAddress" />
+                  </div>
+                  <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>Change Administrator Password</h3></div>
+              <div class="card-body">
+                <form id="changePasswordForm">
+                  <div class="form-group" style="margin-bottom:12px;">
+                    <label>Current Password</label>
+                    <input type="password" id="oldAdminPass" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom:16px;">
+                    <label>New Password</label>
+                    <input type="password" id="updatedAdminPass" required />
+                  </div>
+                  <button type="submit" class="btn btn-gold">Update Password</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-about" class="view-section">
+          <div class="card">
+            <div class="card-header"><h3>About VANIVIKAS ACADEMY</h3></div>
+            <div class="card-body">
+              <h2 style="color:#0B192C;margin-bottom:4px;">VANIVIKAS ACADEMY</h2>
+              <p style="color:#B59224;font-weight:800;margin-bottom:14px;">LEARN NOT JUST FOR MARKS BUT FOR LIFE.</p>
+              <p style="margin-bottom:12px;">
+                <strong>VANIVIKAS ACADEMY — Student & Tuition Fee Management System</strong> is an offline-first, privacy-focused digital administration suite engineered for educators and tuition academy administrators.
+              </p>
+              <ul style="margin-left:20px;color:#334155;line-height:1.8;">
+                <li><strong>100% Local Data Ownership:</strong> All student records, 12-month fee ledgers, receipts, attendance, and academic notes are stored privately inside your device's IndexedDB database—never uploaded to third-party servers.</li>
+                <li><strong>Offline Reliability:</strong> Powered by a Progressive Web App (PWA) Service Worker so it loads instantaneously and works seamlessly even without an internet connection.</li>
+                <li><strong>Audit-Safe Fee Ledger:</strong> Every payment creates an immutable receipt record without overwriting previous transactions.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header no-print">
+        <h3>Official Tuition Fee Receipt</h3>
+        <button class="modal-close" onclick="$('receiptModal').classList.remove('open')">&times;</button>
+      </div>
+      <div class="modal-body" id="receiptPreviewContainer"></div>
+      <div class="modal-footer no-print">
+        <button id="modalPrintReceiptBtn" class="btn btn-outline">Print Receipt</button>
+        <button id="modalDownloadPdfBtn" class="btn btn-primary">Download PDF</button>
+        <button id="modalWhatsAppBtn" class="btn btn-whatsapp">Share on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="studentProfileModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-header">
+        <h3 id="profileModalTitle">Student Digital Profile</h3>
+        <button class="modal-close" onclick="$('studentProfileModal').classList.remove('open')">&times;</button>
+      </div>
+      <div class="modal-body" id="profileModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="$('studentProfileModal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="./js/db.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/pdf.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
